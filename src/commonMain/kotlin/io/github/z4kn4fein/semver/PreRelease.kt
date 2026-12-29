@@ -8,13 +8,26 @@ internal class PreRelease private constructor(private val parts: List<String>) :
     fun increment(): PreRelease {
         val newParts = parts.toMutableList()
 
-        val lastNumericItem = newParts.lastOrNull { it.toIntOrNull() != null }
-        lastNumericItem?.let {
-            val lastNumericIndex = newParts.indexOf(lastNumericItem)
-            newParts[lastNumericIndex] = (lastNumericItem.toInt() + 1).toString()
-        } ?: newParts.add(DEFAULT_INIT_PART)
+        val index = newParts.indexOfLast { it.matches(onlyNumberRegex) }
+        if (index == -1) {
+            newParts.add(DEFAULT_INIT_PART)
+        } else {
+            newParts[index] = incrementNumber(newParts[index])
+        }
 
         return PreRelease(newParts)
+    }
+
+    private fun incrementNumber(number: String): String {
+        val digits = number.toCharArray()
+        for (index in digits.indices.reversed()) {
+            if (digits[index] != '9') {
+                digits[index]++
+                return digits.concatToString()
+            }
+            digits[index] = '0'
+        }
+        return "1" + digits.concatToString()
     }
 
     override fun compareTo(other: PreRelease): Int {
@@ -50,13 +63,14 @@ internal class PreRelease private constructor(private val parts: List<String>) :
         part1: String,
         part2: String,
     ): Int {
-        val firstPart = part1.toIntOrNull()
-        val secondPart = part2.toIntOrNull()
+        val firstNumeric = part1.matches(onlyNumberRegex)
+        val secondNumeric = part2.matches(onlyNumberRegex)
 
         return when {
-            firstPart != null && secondPart == null -> -1
-            firstPart == null && secondPart != null -> 1
-            firstPart != null && secondPart != null -> firstPart.compareTo(secondPart)
+            firstNumeric && !secondNumeric -> -1
+            !firstNumeric && secondNumeric -> 1
+            // Numeric identifiers have no leading zeroes, so compare digit counts first.
+            firstNumeric && part1.length != part2.length -> part1.length.compareTo(part2.length)
             else -> part1.compareTo(part2)
         }
     }

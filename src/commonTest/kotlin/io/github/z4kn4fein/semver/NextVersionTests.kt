@@ -6,6 +6,18 @@ import kotlin.test.assertFailsWith
 
 class NextVersionTests {
     @Test
+    fun testIncrementLastRepeatedNumber() {
+        assertEquals("1.2.3-rc.1.2", "1.2.3-rc.1.1".toVersion().nextPreRelease().toString())
+        assertEquals("1.2.3-rc.-1.0", "1.2.3-rc.-1".toVersion().nextPreRelease().toString())
+    }
+
+    @Test
+    fun testIncrementLargePreReleaseNumbers() {
+        assertEquals("1.2.3-rc.2147483648", "1.2.3-rc.2147483647".toVersion().nextPreRelease().toString())
+        assertEquals("1.2.3-rc.10000000000", "1.2.3-rc.9999999999".toVersion().nextPreRelease().toString())
+    }
+
+    @Test
     fun testVersionComponentsNullBuildMeta() {
         val version = "1.2.3-alpha.4+build.3".toVersion()
         assertEquals("2.0.0", version.nextMajor().toString())
