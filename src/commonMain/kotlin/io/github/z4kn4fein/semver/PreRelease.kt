@@ -50,13 +50,14 @@ internal class PreRelease private constructor(private val parts: List<String>) :
         part1: String,
         part2: String,
     ): Int {
-        val firstPart = part1.toIntOrNull()
-        val secondPart = part2.toIntOrNull()
+        val firstNumeric = part1.matches(onlyNumberRegex)
+        val secondNumeric = part2.matches(onlyNumberRegex)
 
         return when {
-            firstPart != null && secondPart == null -> -1
-            firstPart == null && secondPart != null -> 1
-            firstPart != null && secondPart != null -> firstPart.compareTo(secondPart)
+            firstNumeric && !secondNumeric -> -1
+            !firstNumeric && secondNumeric -> 1
+            // Numeric identifiers have no leading zeroes, so compare digit counts first.
+            firstNumeric && part1.length != part2.length -> part1.length.compareTo(part2.length)
             else -> part1.compareTo(part2)
         }
     }

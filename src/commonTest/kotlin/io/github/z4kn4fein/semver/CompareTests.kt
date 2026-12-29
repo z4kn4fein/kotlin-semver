@@ -25,6 +25,17 @@ class CompareTests {
     }
 
     @Test
+    fun testLargeNumericPreReleaseIdentifiers() {
+        assertTrue { "1.0.0-9999999999".toVersion() < "1.0.0-10000000000".toVersion() }
+        assertTrue { "1.0.0-2147483648".toVersion() < "1.0.0-1a".toVersion() }
+    }
+
+    @Test
+    fun testHyphenatedPreReleaseIdentifiersAreNotNumbers() {
+        assertTrue { "1.0.0-0".toVersion() < "1.0.0--1".toVersion() }
+    }
+
+    @Test
     fun testPrecedenceFromSpec() {
         assertTrue { "1.0.0".toVersion() < "2.0.0".toVersion() }
         assertTrue { "2.0.0".toVersion() < "2.1.0".toVersion() }
