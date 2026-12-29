@@ -8,13 +8,26 @@ internal class PreRelease private constructor(private val parts: List<String>) :
     fun increment(): PreRelease {
         val newParts = parts.toMutableList()
 
-        val lastNumericItem = newParts.lastOrNull { it.toIntOrNull() != null }
-        lastNumericItem?.let {
-            val lastNumericIndex = newParts.indexOf(lastNumericItem)
-            newParts[lastNumericIndex] = (lastNumericItem.toInt() + 1).toString()
-        } ?: newParts.add(DEFAULT_INIT_PART)
+        val index = newParts.indexOfLast { it.matches(onlyNumberRegex) }
+        if (index == -1) {
+            newParts.add(DEFAULT_INIT_PART)
+        } else {
+            newParts[index] = incrementNumber(newParts[index])
+        }
 
         return PreRelease(newParts)
+    }
+
+    private fun incrementNumber(number: String): String {
+        val digits = number.toCharArray()
+        for (index in digits.indices.reversed()) {
+            if (digits[index] != '9') {
+                digits[index]++
+                return digits.concatToString()
+            }
+            digits[index] = '0'
+        }
+        return "1" + digits.concatToString()
     }
 
     override fun compareTo(other: PreRelease): Int {
